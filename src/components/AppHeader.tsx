@@ -1,0 +1,89 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import NotificationBell from './NotificationBell.tsx';
+
+const LOGO_URL = '/safe-route-logo.svg';
+
+interface AppHeaderProps {
+  title: string;
+  variant?: 'subpage' | 'main';
+  onBack?: () => void;
+  showBack?: boolean;
+}
+
+export default function AppHeader({
+  title,
+  variant = 'main',
+  onBack,
+  showBack = false,
+}: AppHeaderProps) {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      navigate(-1);
+    }
+  };
+
+  return (
+    <header
+      id={`header-${title.toLowerCase().replace(/\s+/g, '-')}`}
+      className="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-b border-outline-variant/10"
+    >
+      <div className="h-16 px-margin flex items-center justify-between gap-space-sm max-w-lg mx-auto">
+        <div className="flex items-center gap-space-sm min-w-0">
+          {(showBack || variant === 'subpage') && (
+            <button
+              id="header-back-button"
+              aria-label="Go Back"
+              className="w-11 h-11 flex items-center justify-center rounded-full bg-surface-container-low text-on-surface hover:text-primary transition-colors shrink-0 cursor-pointer"
+              onClick={handleBack}
+            >
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+            </button>
+          )}
+
+          <img
+            alt="SafeRoute Logo"
+            className="h-8 w-auto object-contain shrink-0 cursor-pointer"
+            src={LOGO_URL}
+            onClick={() => navigate('/home')}
+          />
+
+          {variant === 'subpage' ? (
+            <h1 className="font-headline-sm text-headline-sm text-primary truncate leading-tight">
+              {title}
+            </h1>
+          ) : (
+            <div className="flex flex-col min-w-0">
+              <span
+                className="font-headline-sm text-headline-sm text-primary truncate leading-none cursor-pointer"
+                onClick={() => navigate('/home')}
+              >
+                SafeRoute
+              </span>
+              <span className="font-label-sm text-label-sm text-on-surface-variant tracking-wider uppercase truncate leading-tight mt-0.5">
+                {title}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-space-sm shrink-0">
+          {variant === 'main' && (
+            <NotificationBell />
+          )}
+          <button
+            aria-label="Profile"
+            onClick={() => navigate('/profile')}
+            className="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+          >
+            <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
